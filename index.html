@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sony A7V Guide</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --hint: #555;
+    --accent: #e8c547;
+    --accent-dim: rgba(232,197,71,0.12);
+    --accent-text: #c9a82a;
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.1);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden; }
+  
+  /* App shell */
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; }
+  
+  /* Nav bar */
+  .navbar {
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: calc(var(--safe-top) + 12px) 16px 12px;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .navbar-inner { display: flex; align-items: center; gap: 12px; }
+  .nav-back { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .nav-back svg { width: 16px; height: 16px; }
+  .nav-title { font-size: 16px; font-weight: 600; flex: 1; }
+  .nav-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .nav-logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .nav-logo svg { width: 18px; height: 18px; color: #0a0a0a; }
+
+  /* Screens */
+  .screen { display: none; padding: 16px 16px calc(var(--safe-bottom) + 80px); }
+  .screen.active { display: block; }
+
+  /* Home hero */
+  .hero { background: var(--surface); border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 160px; height: 160px; background: var(--accent-dim); border-radius: 50%; }
+  .hero-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--accent-text); text-transform: uppercase; margin-bottom: 8px; }
+  .hero-title { font-size: 24px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+  .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .hero-stats { display: flex; gap: 16px; margin-top: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Section label */
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+
+  /* Category cards */
+  .cat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .cat-card:active { background: var(--surface2); border-color: var(--border2); }
+  .cat-icon { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cat-icon svg { width: 22px; height: 22px; }
+  .cat-info { flex: 1; }
+  .cat-name { font-size: 15px; font-weight: 600; }
+  .cat-count { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cat-arrow { color: var(--hint); }
+  .cat-arrow svg { width: 16px; height: 16px; }
+
+  /* Settings list */
+  .setting-row { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: background 0.15s; }
+  .setting-row:active { background: var(--surface2); }
+  .setting-row-inner { display: flex; align-items: center; gap: 10px; }
+  .setting-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .setting-short { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .row-arrow { color: var(--hint); flex-shrink: 0; }
+  .row-arrow svg { width: 14px; height: 14px; }
+
+  /* Detail view */
+  .detail-hero { background: var(--surface); border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .detail-cat-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-dim); border-radius: 20px; padding: 4px 10px; margin-bottom: 12px; }
+  .detail-cat-badge span { font-size: 11px; color: var(--accent-text); font-weight: 600; }
+  .detail-name { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+  .detail-desc { font-size: 14px; color: #bbb; line-height: 1.7; }
+  .tip-card { background: var(--blue-dim); border: 0.5px solid rgba(74,158,255,0.2); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; display: flex; gap: 10px; }
+  .tip-icon { color: var(--blue); flex-shrink: 0; margin-top: 2px; }
+  .tip-icon svg { width: 16px; height: 16px; }
+  .tip-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--blue); text-transform: uppercase; margin-bottom: 4px; }
+  .tip-text { font-size: 13px; color: #8bbfff; line-height: 1.6; }
+
+  /* Progress */
+  .progress-wrap { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; color: var(--muted); }
+  .progress-pct { font-size: 12px; font-weight: 600; color: var(--accent); }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
+
+  /* Nav buttons */
+  .nav-btns { display: flex; gap: 10px; margin-top: 4px; }
+  .nav-btn { flex: 1; padding: 13px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s; }
+  .nav-btn:active { background: var(--surface2); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #0a0a0a; font-weight: 600; }
+  .nav-btn.primary:active { background: #c9a82a; }
+  .nav-btn svg { width: 15px; height: 15px; }
+
+  /* Bottom tab bar */
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 0.5px solid var(--border); padding: 8px 0 calc(var(--safe-bottom) + 6px); display: flex; z-index: 100; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px; }
+  .tab svg { width: 22px; height: 22px; color: var(--hint); transition: color 0.15s; }
+  .tab span { font-size: 10px; color: var(--hint); transition: color 0.15s; }
+  .tab.active svg, .tab.active span { color: var(--accent); }
+
+  /* Search */
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search-input { width: 100%; background: var(--surface); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 11px 14px 11px 40px; color: var(--text); font-size: 14px; outline: none; }
+  .search-input::placeholder { color: var(--hint); }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--hint); }
+  .search-icon svg { width: 16px; height: 16px; }
+  .search-result { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 13px 16px; margin-bottom: 8px; cursor: pointer; }
+  .search-result:active { background: var(--surface2); }
+  .sr-name { font-size: 14px; font-weight: 600; }
+  .sr-cat { font-size: 11px; color: var(--accent-text); margin-top: 2px; }
+  .sr-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .no-results { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+  /* Cheat sheet */
+  .cheat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; }
+  .cheat-title { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .cheat-title svg { width: 14px; height: 14px; }
+  .cheat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .cheat-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .cheat-key { color: var(--muted); }
+  .cheat-val { color: var(--text); font-weight: 500; text-align: right; max-width: 55%; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="navbar-inner">
+      <button class="nav-back" id="navBack" style="display:none" onclick="handleBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="nav-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M6.343 6.343A8 8 0 1 0 17.657 17.657"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="nav-title" id="navTitle">Sony A7V Guide</div>
+        <div class="nav-sub" id="navSub">Master every setting</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-label">Complete reference</div>
+      <div class="hero-title">Sony α7 V<br>Settings Guide</div>
+      <div class="hero-sub">Every setting explained with practical tips for real shoots.</div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">8</div><div class="stat-label">Categories</div></div>
+        <div class="stat"><div class="stat-num">48</div><div class="stat-label">Settings</div></div>
+        <div class="stat"><div class="stat-num">48</div><div class="stat-label">Pro tips</div></div>
+      </div>
+    </div>
+    <div class="section-label">Browse categories</div>
+    <div id="catList"></div>
+  </div>
+
+  <!-- CATEGORY SCREEN -->
+  <div class="screen" id="screen-cat">
+    <div id="settingList"></div>
+  </div>
+
+  <!-- DETAIL SCREEN -->
+  <div class="screen" id="screen-detail">
+    <div id="detailContent"></div>
+  </div>
+
+  <!-- SEARCH SCREEN -->
+  <div class="screen" id="screen-search">
+    <div class="search-wrap">
+      <div class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <input class="search-input" id="searchInput" type="search" placeholder="Search settings…" oninput="doSearch(this.value)" autocomplete="off">
+    </div>
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- CHEAT SHEET SCREEN -->
+  <div class="screen" id="screen-cheat">
+    <div class="section-label">Quick reference</div>
+
+    <div class="cheat-card">
+      <div class="cheat-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Aperture cheat sheet</div>
+      <div class="cheat-row"><span class="cheat-key">f/1.4 – f/2</span><span class="cheat-val">Portraits, low light, bokeh</span></div>
+      <div class="cheat-row"><span class="cheat-key">f/2.8 – f/4</span><span class="cheat-val">Events, travel, street</span></div>
+      <div class="cheat-row"><span class="cheat-key">f/5.6 – f/8</span><span class="cheat-val">General use, sharpest lens zone</span></div>
+      <div class="cheat-row"><span class="cheat-key">f/11 – f/16</span><span class="cheat-val">Landscapes, architecture</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Shutter speed guide</div>
+      <div class="cheat-row"><span class="cheat-key">1/2000s+</span><span class="cheat-val">Sports, birds in flight</span></div>
+      <div class="cheat-row"><span class="cheat-key">1/500–1/1000s</span><span class="cheat-val">Kids, dogs, action</span></div>
+      <div class="cheat-row"><span class="cheat-key">1/focal length</span><span class="cheat-val">Min for handheld sharp</span></div>
+      <div class="cheat-row"><span class="cheat-key">1/30s or slower</span><span class="cheat-val">Motion blur, light trails</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>ISO guide</div>
+      <div class="cheat-row"><span class="cheat-key">ISO 100–400</span><span class="cheat-val">Bright outdoor, clean files</span></div>
+      <div class="cheat-row"><span class="cheat-key">ISO 800–1600</span><span class="cheat-val">Overcast, indoor with light</span></div>
+      <div class="cheat-row"><span class="cheat-key">ISO 3200–6400</span><span class="cheat-val">Low light, some noise</span></div>
+      <div class="cheat-row"><span class="cheat-key">ISO 12800+</span><span class="cheat-val">Dark scenes, noticeable grain</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Custom memory setup</div>
+      <div class="cheat-row"><span class="cheat-key">M1</span><span class="cheat-val">Portrait photo config</span></div>
+      <div class="cheat-row"><span class="cheat-key">M2</span><span class="cheat-val">Video / S-Log config</span></div>
+      <div class="cheat-row"><span class="cheat-key">M3</span><span class="cheat-val">Wildlife / burst action</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Video quick reference</div>
+      <div class="cheat-row"><span class="cheat-key">4K 60p FF</span><span class="cheat-val">Best full-frame quality</span></div>
+      <div class="cheat-row"><span class="cheat-key">4K 120p crop</span><span class="cheat-val">Sports, slow motion</span></div>
+      <div class="cheat-row"><span class="cheat-key">PP11 S-Cinetone</span><span class="cheat-val">Easiest cinematic look</span></div>
+      <div class="cheat-row"><span class="cheat-key">PP10 S-Log3</span><span class="cheat-val">Max grading latitude</span></div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <div class="tab active" id="tab-home" onclick="showTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="tab" id="tab-search" onclick="showTab('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </div>
+    <div class="tab" id="tab-cheat" onclick="showTab('cheat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span>Cheat sheet</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {id:"exposure", name:"Exposure", count:6, color:"#2a2000", iconColor:"#e8c547",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+   settings:[
+    {name:"Shooting mode dial", short:"P/A/S/M + Auto + Movie + S&Q + M1/M2/M3",
+     desc:"The physical dial on top controls how much you vs the camera decide. P = program auto (camera picks aperture + shutter, you shift the pair). A = aperture priority — you set aperture, camera sets shutter; best for portraits and everyday shooting. S = shutter priority — you set shutter, camera sets aperture; best for action. M = full manual; combine with Auto ISO for a practical semi-manual feel. Movie and S&Q activate video modes. M1/M2/M3 recall saved full-camera configurations instantly.",
+     tip:"Save your most-used configurations to M1/M2/M3. M1 = portrait, M2 = video, M3 = wildlife. Switching between them is faster than any menu."},
+    {name:"ISO", short:"100–51200, expandable 50–204800",
+     desc:"Controls sensor sensitivity to light. ISO 100 = cleanest image, needs the most light. ISO 12800+ = usable in near-darkness but adds grain (noise). Auto ISO lets you cap the maximum and set a minimum shutter speed so the camera only raises ISO when needed.",
+     tip:"Set Auto ISO minimum shutter speed to 1/focal length — so 1/50s for a 50mm lens, 1/200s for a 200mm. This prevents camera shake blur automatically."},
+    {name:"Exposure compensation", short:"±5 EV in 1/3 or 1/2 stops",
+     desc:"Brightens or darkens the image without leaving P/A/S modes. Turn the rear dial or press the EV button. Even in Auto ISO manual mode it offsets the target brightness. Essential for tricky scenes — snow, dark backgrounds, backlit subjects.",
+     tip:"+0.3 to +0.7 EV for portraits gives brighter, more flattering skin tones. −1 EV for sunsets preserves the rich sky color."},
+    {name:"Metering mode", short:"Multi / Spot / Center / Highlight-weighted",
+     desc:"Tells the camera where to measure light. Multi (evaluative) analyzes the whole frame intelligently — use this 90% of the time. Spot meters a small circle at the focus point. Center-weighted biases toward the middle. Highlight-weighted protects bright areas from blowing out.",
+     tip:"Switch to Highlight-weighted for concerts, stage performances, or any scene with bright lights — it prevents blown-out highlights even at the expense of shadows."},
+    {name:"D-Range Optimizer", short:"DRO Off / Auto / Level 1–5",
+     desc:"In-camera tone mapping applied to JPEGs (not RAW). Lifts shadows and tames highlights to recover detail. Level 1–5 sets intensity; Auto lets the camera decide. Auto HDR shoots multiple exposures and merges them. Only affects JPEG output.",
+     tip:"DRO Level 3 is a reliable JPEG default — noticeable improvement in high-contrast scenes without looking over-processed."},
+    {name:"Zebra display", short:"Striped highlight warning, 70–109+",
+     desc:"Diagonal stripes appear over areas that are at or near overexposure. Set the threshold: 70 warns early (useful for skin tones in video), 100+ warns only when pixels are about to clip. Essential for video exposure — no histogram needed.",
+     tip:"For video, assign zebra to the Fn menu. Run it at 70 for faces and 100+ for highlights using two custom modes you can toggle quickly."},
+  ]},
+  {id:"autofocus", name:"Autofocus", count:7, color:"#001a10", iconColor:"#4ade80",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4"/></svg>`,
+   settings:[
+    {name:"Focus mode", short:"AF-S / AF-C / MF / DMF",
+     desc:"AF-S (single-shot) locks focus when you half-press and holds it — for still subjects. AF-C (continuous) constantly refocuses to track movement — for anything that moves. MF = full manual focus ring only. DMF = camera autofocuses first, then you can fine-tune manually without switching modes.",
+     tip:"AF-C is your default for anything unpredictable. AF-S for portraits in controlled settings where you want to lock and recompose."},
+    {name:"AF area", short:"Wide / Zone / Flexible Spot / Tracking",
+     desc:"Controls where the camera looks. Wide = fully automatic, uses the whole frame. Zone = select a region. Center = small central box. Flexible Spot (S/M/L) = precise single point you place. Expand Flexible Spot = point with nearby backup points. Tracking = tap or select a subject, camera follows it.",
+     tip:"Flexible Spot gives you the most control over exactly what's in focus. Use Expand Flexible Spot for moving subjects where a single point might lose them."},
+    {name:"Subject recognition", short:"Human / Animal / Bird / Insect / Vehicle",
+     desc:"AI recognizes and locks onto eyes, faces, or bodies of the selected subject type. Human mode prioritizes eyes, falling back to face then body. Animal and Bird are separate modes — bird mode specifically targets bird eyes. Also recognizes insects, cars, trains, and planes.",
+     tip:"Set to Human for portraits and events. Switch to Bird for wildlife — the camera finds tiny bird eyes even in cluttered backgrounds. Assign this toggle to C1."},
+    {name:"AF tracking sensitivity", short:"1 (sticky) → 5 (reactive)",
+     desc:"Determines how readily the camera switches focus to new subjects. Level 1 clings to the original subject even if something crosses the frame. Level 5 switches instantly to whatever is closest or most prominent. Most shooting falls in the 2–3 range.",
+     tip:"Level 2 for sports and wildlife — stable enough not to jump to the crowd but responsive enough to track. Level 1 for shooting through fences or when background clutter is an issue."},
+    {name:"Focus peaking", short:"Color edges on in-focus areas (MF)",
+     desc:"During manual focus, the camera draws a colored highlight on edges that are in focus. Helps you nail focus without magnifying. Available colors: red, yellow, white. Three levels: High, Mid, Low intensity.",
+     tip:"White at Mid level is the most neutral and readable on varied backgrounds. High level with red is easier to see in video monitoring situations."},
+    {name:"MF assist / magnifier", short:"Auto-magnifies when focus ring turns",
+     desc:"When you rotate the focus ring, the display automatically zooms in (5.9× or 11.7×) to the focus area so you can confirm critical sharpness. Works in DMF mode too. Magnification position can be moved with the joystick.",
+     tip:"Use 5.9× for fast confirmation during a shoot, 11.7× for maximum precision with macro work, portraits, or adapted vintage lenses."},
+    {name:"Pre-capture", short:"Buffers before full shutter press",
+     desc:"The camera silently starts buffering images when you half-press the shutter. When you fully press, it saves frames from before the press too — so you never miss the exact peak moment. Available in burst modes.",
+     tip:"Essential for wildlife and sports where the decisive moment happens before your finger fully reacts. Combine with electronic shutter for silent, fast pre-capture."},
+  ]},
+  {id:"image", name:"Image quality", count:7, color:"#1a0a00", iconColor:"#fb923c",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+   settings:[
+    {name:"File format", short:"JPEG / HEIF / RAW / RAW+JPEG / RAW+HEIF",
+     desc:"RAW stores all sensor data — maximum quality and editing latitude but requires post-processing software. HEIF is 10-bit compressed, richer than JPEG. JPEG is ready to share instantly. RAW+JPEG or RAW+HEIF gives you both simultaneously.",
+     tip:"RAW+JPEG is the safest default: JPEGs go straight to your phone via the app, RAW files stay on card as insurance for serious edits later."},
+    {name:"RAW type", short:"Uncompressed / Lossless Compressed / Compressed",
+     desc:"All three are technically RAW. Uncompressed = maximum data, largest files (~42MB each). Lossless Compressed = mathematically identical to uncompressed, roughly 30% smaller files. Compressed = smallest files, tiny imperceptible quality difference.",
+     tip:"Lossless Compressed is effectively identical to Uncompressed in real-world use and saves significant card space. There's almost no reason to use Uncompressed."},
+    {name:"Creative Look", short:"10 presets: ST, PT, NT, VV, VV2, FL, IN, SH, BW, SE",
+     desc:"Applied to JPEG and HEIF output. ST = standard balanced. PT = portrait (softer, warmer). NT = natural (flat, subtle). VV = vivid. VV2 = richer vivid, modern and punchy. FL = filmy, slightly faded. IN = intense, high contrast. SH = sheer, bright and airy. BW = black and white. SE = sepia.",
+     tip:"VV2 is the best default for social media and travel — punchy, saturated, contemporary-looking JPEGs straight from camera. BW at High Contrast makes striking street photos in-camera."},
+    {name:"Picture Profile", short:"PP1–PP11, S-Log2, S-Log3, S-Cinetone",
+     desc:"For video grading. PP7 = S-Log2 (Sony's older log, less dynamic range). PP8 = S-Log3+S-Gamut3.Cine. PP10 = S-Log3+S-Gamut3 (widest gamut, most grading latitude). PP11 = S-Cinetone (Sony cinema color science, beautiful with minimal grading).",
+     tip:"Start with PP11 S-Cinetone — it looks great with almost no grading and still has headroom to push. Graduate to S-Log3 (PP10) when you're comfortable with color grading workflows."},
+    {name:"White balance", short:"Auto / Presets / 3× Custom / Kelvin 2500–9900K",
+     desc:"Controls the color temperature of your images. AWB Ambience Priority warms indoor scenes slightly. AWB White Priority gives truer, neutral whites. Presets cover daylight, shade, cloudy, tungsten, fluorescent, flash. Custom lets you save 3 precise WB settings. Kelvin gives exact numeric control.",
+     tip:"AWB White Priority is better for product photography and interiors where you want accurate color. Kelvin at 5600K is a reliable neutral outdoor starting point."},
+    {name:"Color space", short:"sRGB / Adobe RGB",
+     desc:"sRGB is the standard for screens, social media, and most printing. Adobe RGB has a wider gamut useful for professional print workflows. sRGB is correct for 99% of uses — only switch to Adobe RGB if your print workflow specifically needs it.",
+     tip:"Stick with sRGB unless you work with a print lab that requests Adobe RGB files. Posting Adobe RGB images online often results in desaturated colors."},
+    {name:"Long exposure NR", short:"Noise reduction for exposures over 1 second",
+     desc:"After a long exposure (1s+), the camera takes a second dark frame of equal length and subtracts noise from the original. Doubles the total capture time. Significantly improves quality in low light long exposures.",
+     tip:"Turn this on for astrophotography and night cityscapes. Turn it off for time-lapse and any situation where you need continuous rapid shooting."},
+  ]},
+  {id:"video", name:"Video", count:6, color:"#0a0020", iconColor:"#a78bfa",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
+   settings:[
+    {name:"Movie format & codec", short:"XAVC HS (H.265) / XAVC S (H.264) / XAVC S-I",
+     desc:"XAVC HS uses H.265 compression — more efficient, same quality, smaller files. XAVC S uses H.264 — wider software compatibility, slightly larger files. XAVC S-I is intraframe (each frame stored independently) — largest files but easiest for editing software to handle.",
+     tip:"XAVC HS 4K 60p at 200 Mbps hits the sweet spot of quality, file size, and modern editing software support. Use XAVC S-I only if your editing setup struggles with H.265."},
+    {name:"Resolution & frame rate", short:"4K 60p (FF) / 4K 120p (Super35 crop) / 1080p 240fps",
+     desc:"Full-frame 4K up to 60p. 4K 120p available in Super 35 crop mode (1.5× field of view crop). 1080p up to 240fps for extreme slow motion. All 4K modes oversample from higher resolution — 4K 60p from 12MP, 4K 120p from the crop sensor area.",
+     tip:"4K 120p crop is ideal for sports and wildlife — the slight tele crop can be an advantage, and 120fps gives gorgeous slow motion in post."},
+    {name:"10-bit 4:2:2 recording", short:"Internal 10-bit / 16-bit RAW via HDMI",
+     desc:"10-bit records 1024 tonal values per channel vs 256 in 8-bit — massively more grading headroom, especially in log. 4:2:2 chroma sampling preserves more color detail for keying and grading. 16-bit RAW output available via HDMI to compatible external recorders.",
+     tip:"Always shoot 10-bit when grading. The difference between 8-bit and 10-bit S-Log footage when pushed in grading is night and day — banding and posterization vs smooth transitions."},
+    {name:"S&Q slow & quick motion", short:"1–240fps variable, plays back at 24/25/30p",
+     desc:"A dedicated dial position for variable frame rate video. Record at 1fps (extreme fast-forward) up to 240fps (10× slow motion at 24p playback). The camera automatically calculates slow/fast — no conversion needed in post. Each S&Q setting saves independently.",
+     tip:"Set your most-used S&Q combo to M3 on the mode dial so you can jump into slow motion instantly. 120fps for natural-looking slow motion; 240fps for dramatic sport slow-mo."},
+    {name:"Active SteadyShot (IBIS)", short:"5-axis, up to 7 stops, Active mode for video",
+     desc:"Optical 5-axis image stabilisation built into the body. Active mode adds a small electronic crop for smoother handheld video movement. Pairs with lens OSS for dual-layer stabilisation. Set focal length manually for adapted lenses so IBIS compensates correctly.",
+     tip:"Active mode + Sony 20mm f/1.8 G = remarkably smooth handheld walking shots without a gimbal. The crop is minor (about 1.08×) and well worth the stability."},
+    {name:"Video proxy recording", short:"Low-res proxy alongside main file",
+     desc:"Records a lightweight 1080p or lower proxy file alongside your high-resolution main recording. Proxy files are tiny and fast to transfer — edit from them, then relink to the full-res masters for final export.",
+     tip:"Route proxies to the SD card and main recording to CFexpress Type A. Automatic, organized dual-card workflow that makes on-location editing and backup effortless."},
+  ]},
+  {id:"drive", name:"Drive & burst", count:5, color:"#001520", iconColor:"#38bdf8",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+   settings:[
+    {name:"Drive mode", short:"Single / Continuous Hi 30fps / Lo / Self-timer / Bracket",
+     desc:"Single: one frame per press. Continuous Hi: up to 10fps mechanical shutter, up to 30fps with electronic shutter (silent). Continuous Lo: slower burst, saves buffer. Self-timer: 2s, 5s, or 10s delay. Bracket: shoots a series of frames at different exposures, WB, or DRO levels.",
+     tip:"Electronic shutter at 30fps is completely silent — ideal for wildlife, theatre, and weddings. Be aware of potential rolling shutter distortion with fast lateral movement."},
+    {name:"Bracket shooting", short:"AE / WB / DRO bracket, 3/5/9 frames",
+     desc:"AE bracket varies exposure across frames (±0.3 to ±3 EV). WB bracket captures different color temperatures in one press. DRO bracket saves multiple D-Range Optimizer levels simultaneously. Set frame count (3, 5, or 9) and step size.",
+     tip:"5-frame AE bracket at 1 EV step = ±2 EV total coverage. Plenty for HDR landscape merging in Lightroom. Shoot in single-drive bracket mode to control each frame deliberately."},
+    {name:"Pre-capture", short:"Buffers before full shutter press",
+     desc:"Silently records frames before you fully press the shutter. When you fire, the camera saves frames from before the press. In Hi burst it can buffer up to 1 second of frames retroactively — so you always catch the exact peak action.",
+     tip:"The single most important setting for wildlife and sport. The bird takes off, the athlete lunges — pre-capture means you have the frame even if your reaction was a hair late."},
+    {name:"Interval shooting", short:"Built-in intervalometer, no app needed",
+     desc:"Built-in intervalometer for timelapse. Set a start delay (so you can walk away), interval between shots (1s to 60 minutes), and total number of shots. Camera handles everything. Combine with silent electronic shutter for completely unobtrusive timelapse.",
+     tip:"For a standard timelapse: 3–5 second interval for moving clouds, 10–30 seconds for sunsets, 1–2 minutes for construction or plant growth. Shoot RAW for maximum grading control."},
+    {name:"Anti-flicker shooting", short:"Detects fluorescent/LED flicker, times release",
+     desc:"Detects the flicker frequency of artificial lights (typically 100Hz or 120Hz depending on mains frequency) and times the shutter release to the peak of the cycle, minimizing brightness banding across burst frames.",
+     tip:"Essential for indoor sports under stadium LED lighting. Enable it as a default for any indoor venue shooting — the performance penalty is minimal and the banding prevention is significant."},
+  ]},
+  {id:"custom", name:"Custom & UI", count:6, color:"#150010", iconColor:"#f472b6",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+   settings:[
+    {name:"Custom key assignment", short:"100+ functions assignable to any button",
+     desc:"Every custom button on the camera (C1–C4, AF-On, AEL, joystick press, front/rear dial press, center button) can be assigned from a list of 100+ functions. Different assignments for photo and video modes. Changes what's possible without menu diving.",
+     tip:"Recommended: C1 = Subject Recognition toggle, C2 = AF area switch, C3 = ISO (direct), AEL = Eye AF hold. These four cover most in-shoot adjustments."},
+    {name:"Fn (function) menu", short:"12 fully assignable slots, press Fn button",
+     desc:"A 12-slot grid that appears when you press the Fn button. Fully customisable — each slot can be any of the assignable functions. This is the fastest path to settings you change during a shoot but not often enough to warrant a dedicated button.",
+     tip:"Ideal Fn menu: ISO, WB, AF area, metering mode, Creative Look, drive mode, zebra, picture size. These eight cover 90% of in-shoot adjustments without touching the main menu."},
+    {name:"My Menu", short:"Up to 6 pages × 7 items = 42 custom entries",
+     desc:"Create up to 6 pages of custom menu with 7 entries each. Put any setting from anywhere in the full menu into your personal pages. Eliminates deep menu navigation during a shoot. Separate for photo and video contexts.",
+     tip:"Organize by workflow: Page 1 = photo essentials, Page 2 = video essentials, Page 3 = network/transfer, Page 4 = body/sensor settings. You'll rarely need the full menu again."},
+    {name:"Custom shooting modes", short:"Save complete camera config to M1/M2/M3",
+     desc:"Save every single camera setting — AF mode, AF area, ISO, metering, file format, Picture Profile, stabilisation, everything — to M1, M2, or M3 on the mode dial. Switch between completely different camera configurations in one dial click.",
+     tip:"This is the most underused power feature. Set up M1/M2/M3 once thoughtfully and you have three fully configured cameras in one body. Switching from portrait to video to wildlife is one dial turn."},
+    {name:"Touch panel settings", short:"Touch AF, tracking, swipe, sensitivity",
+     desc:"Configure how the touchscreen behaves: touch AF placement, touch tracking (tap any subject to track it), swipe up from standby to wake, and panel sensitivity. The tilting touchscreen detects its angle and adjusts behavior.",
+     tip:"Enable Touch Tracking for video work — tap a walking subject on screen and the camera locks and follows them smoothly. This replaces the need for a follow-focus operator in many situations."},
+    {name:"DISP (display) customise", short:"Set info shown per each DISP button press",
+     desc:"Configure independently what each press of the DISP button shows on the monitor vs the EVF. Options include full info overlay, histogram, level gauge, no display info, and a clean shooting view.",
+     tip:"Have one DISP mode as clean view (no overlays) for composition, one with histogram for exposure checking, one with level gauge for architectural work. Different setups for EVF and monitor."},
+  ]},
+  {id:"network", name:"Network & transfer", count:5, color:"#001510", iconColor:"#34d399",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>`,
+   settings:[
+    {name:"Bluetooth pairing", short:"Creators' App: remote, GPS, transfer",
+     desc:"Pair with the Sony Creators' App (free, iOS and Android) via Bluetooth for remote shutter control, live view, full settings adjustment, location data tagging on every photo, and automatic image transfer to your phone.",
+     tip:"Always-on Bluetooth connection embeds GPS coordinates in every shot automatically — no need for a separate GPS accessory. Essential for travel and landscape photography."},
+    {name:"Wi-Fi image transfer", short:"Transfer to phone, PC, or FTP via Wi-Fi",
+     desc:"Send images to your smartphone or computer wirelessly. Transfer specific selections, all images, or images since last transfer. Also supports direct FTP transfer to a server for professional workflows.",
+     tip:"Set up auto-transfer in the Creators' App — RAW+JPEG shooting sends JPEGs to your phone automatically after each shot while RAW stays on card. Share to Instagram before you've packed your bag."},
+    {name:"USB streaming", short:"4K webcam via USB-C, no capture card needed",
+     desc:"Connect via USB-C and select PC Remote (Streaming) to use the A7V as a high-quality webcam or streaming camera. Outputs up to 4K clean video directly to your computer. No capture card required.",
+     tip:"Combine with a quality lens at f/2–f/2.8 for a dramatically better video call or stream presence than any webcam. Works with Zoom, Teams, OBS, and all major software."},
+    {name:"FTP background transfer", short:"Auto-upload while shooting continues",
+     desc:"Connect to an FTP server over Wi-Fi and the camera uploads images continuously in the background while you keep shooting. Configure up to 9 FTP server profiles. Filter by file type, star rating, or shoot.",
+     tip:"On professional photo assignments, point FTP at your editor's workstation or a cloud FTP endpoint. They receive selects as you shoot. Combine with star rating to send only your picks."},
+    {name:"Remote shooting (Creators' App)", short:"Full camera control from your phone",
+     desc:"The Sony Creators' App gives full remote control: live view, all camera settings, focus point selection, shutter release, burst, focus bracketing, and image review. Works over Bluetooth (close range) or Wi-Fi (full range).",
+     tip:"Set the camera on a tripod in a wildlife hide, walk 30 meters away, and trigger shots from your phone. Zero camera disturbance. Also great for product photography where you need to handle items while shooting."},
+  ]},
+  {id:"system", name:"System & body", count:6, color:"#100010", iconColor:"#c084fc",
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+   settings:[
+    {name:"IBIS configuration", short:"5-axis optical stabilisation, 7 stops",
+     desc:"Set stabilisation mode: On, Off, or for video: Active (adds electronic crop for extra smooth motion). For adapted lenses or lenses without electronic contacts, manually enter the focal length so IBIS compensates correctly. Pairs with lens-based OSS for dual stabilisation.",
+     tip:"Always enter focal length manually for adapted vintage lenses — without it, IBIS applies generic correction that may be less effective or even counterproductive at longer focal lengths."},
+    {name:"Dual card slot configuration", short:"Slot 1: CFexpress A or SD / Slot 2: SD UHS-II",
+     desc:"Slot 1 accepts CFexpress Type A (very fast) or SD UHS-II. Slot 2 accepts SD UHS-II only. Recording modes: Standard (all to slot 1), Simultaneous (same files to both), Relay (fills slot 1 then continues to slot 2), Sort (RAW to one, JPEG to another, video to one).",
+     tip:"Sort by type: RAW to Slot 1 CFexpress, JPEG to Slot 2 SD. Instant on-camera backup of JPEGs, RAW on fast card for speed. Automatic and effortless."},
+    {name:"Pixel Shift Multi Shooting", short:"4 or 16 shots combined for up to 240MP",
+     desc:"Captures 4 or 16 frames with 1-pixel sensor shifts between each, then merges in Sony's Imaging Edge Desktop software. Produces files with significantly higher resolution and detail — approaching medium format quality from a 33MP sensor.",
+     tip:"Requires a tripod and completely static subject — any movement between frames creates artefacts. Ideal for product photography, fine art reproduction, and landscape detail."},
+    {name:"Anti-dust shutter cleaning", short:"Sensor vibration on power cycle",
+     desc:"Vibrates the sensor to shake off dust particles on power on, power off, or both. Run a manual clean anytime via the menu. Reduces how often you need wet sensor cleaning.",
+     tip:"Set to run on every power cycle — it's instant and free insurance against dust spots in your images. Run a manual clean after every lens change in dusty or windy outdoor environments."},
+    {name:"EVF display quality", short:"Standard vs High quality modes",
+     desc:"Standard mode prioritizes responsiveness and battery. High quality mode renders the EVF at increased resolution and sharpness — noticeably better for tracking detail in fast-moving subjects and manual focus work.",
+     tip:"High quality EVF makes a genuine difference when tracking birds and sport. The battery impact is minimal — keep it on High unless you're desperate for battery life."},
+    {name:"Battery & USB-C charging", short:"USB-C PD charging, power bank compatible",
+     desc:"Charges via USB-C Power Delivery while the camera is off or even during shooting. Compatible with any USB-C PD power bank (20W+ recommended). Battery indicator shows remaining charge. Can also power the camera from a USB-C source without a battery installed.",
+     tip:"A 20,000mAh USB-C PD power bank effectively gives you unlimited shooting time. Plug in between setups on a long shoot day. The camera charges surprisingly fast via USB-C."},
+  ]},
+];
+
+let history = [];
+
+function showTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  history = [];
+  updateNav('Sony A7V Guide', 'Master every setting', false);
+  if (tab === 'search') setTimeout(() => document.getElementById('searchInput').focus(), 100);
+}
+
+function updateNav(title, sub, showBack) {
+  document.getElementById('navTitle').textContent = title;
+  document.getElementById('navSub').textContent = sub;
+  document.getElementById('navBack').style.display = showBack ? 'flex' : 'none';
+}
+
+function handleBack() {
+  if (history.length === 0) return;
+  const prev = history.pop();
+  if (prev.view === 'home') {
+    showTab('home');
+  } else if (prev.view === 'cat') {
+    openCat(prev.catId, false);
+  }
+}
+
+function openCat(catId, pushHistory = true) {
+  if (pushHistory) history.push({view: 'home'});
+  const cat = CATS.find(c => c.id === catId);
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-cat').classList.add('active');
+  document.getElementById('tab-home').classList.add('active');
+  updateNav(cat.name, cat.count + ' settings', true);
+  const list = document.getElementById('settingList');
+  list.innerHTML = cat.settings.map((s, i) => `
+    <div class="setting-row" onclick="openDetail('${catId}', ${i}, true)">
+      <div class="setting-row-inner">
+        <div style="flex:1">
+          <div class="setting-name">${s.name}</div>
+          <div class="setting-short">${s.short}</div>
+        </div>
+        <div class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>`).join('');
+}
+
+function openDetail(catId, idx, pushHistory = true) {
+  if (pushHistory) history.push({view: 'cat', catId});
+  const cat = CATS.find(c => c.id === catId);
+  const s = cat.settings[idx];
+  const total = cat.settings.length;
+  const pct = Math.round(((idx + 1) / total) * 100);
+  document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+  updateNav(s.name, cat.name + ' · ' + (idx+1) + ' of ' + total, true);
+  const prevBtn = idx > 0
+    ? `<button class="nav-btn" onclick="openDetail('${catId}', ${idx-1}, false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg> Prev</button>`
+    : `<div style="flex:1"></div>`;
+  const nextBtn = idx < total - 1
+    ? `<button class="nav-btn primary" onclick="openDetail('${catId}', ${idx+1}, false)">Next <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>`
+    : `<button class="nav-btn primary" onclick="openCat('${catId}', false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Done</button>`;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-cat-badge"><span>${cat.name}</span></div>
+      <div class="detail-name">${s.name}</div>
+      <div class="detail-desc">${s.desc}</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div><div class="tip-label">Pro tip</div><div class="tip-text">${s.tip}</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-top"><span class="progress-label">${cat.name} progress</span><span class="progress-pct">${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="nav-btns">${prevBtn}${nextBtn}</div>`;
+}
+
+function doSearch(q) {
+  const res = document.getElementById('searchResults');
+  if (!q.trim()) { res.innerHTML = ''; return; }
+  const term = q.toLowerCase();
+  const results = [];
+  CATS.forEach(cat => {
+    cat.settings.forEach((s, i) => {
+      if (s.name.toLowerCase().includes(term) || s.short.toLowerCase().includes(term) || s.desc.toLowerCase().includes(term)) {
+        results.push({cat, s, i});
+      }
+    });
+  });
+  if (!results.length) {
+    res.innerHTML = `<div class="no-results">No settings found for "${q}"</div>`;
+    return;
+  }
+  res.innerHTML = results.map(r => `
+    <div class="search-result" onclick="openDetail('${r.cat.id}', ${r.i}, true)">
+      <div class="sr-name">${r.s.name}</div>
+      <div class="sr-cat">${r.cat.name}</div>
+      <div class="sr-desc">${r.s.short}</div>
+    </div>`).join('');
+}
+
+// Build home category list
+const catList = document.getElementById('catList');
+catList.innerHTML = CATS.map(c => `
+  <div class="cat-card" onclick="openCat('${c.id}')">
+    <div class="cat-icon" style="background:${c.color}">${c.icon.replace('stroke="currentColor"', `stroke="${c.iconColor}"`)}</div>
+    <div class="cat-info">
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${c.count} settings</div>
+    </div>
+    <div class="cat-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>`).join('');
+</script>
+</body>
+</html>
